@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/cyphrme/coze"
+	"github.com/cyphrme/coz"
 )
 
 // Values are empty when not applicable. See README for naming.
@@ -116,7 +116,7 @@ func PathCut(path string) (dir, base string) {
 }
 
 func PrintPretty(s any) {
-	json, err := coze.MarshalPretty(s)
+	json, err := coz.MarshalPretty(s)
 	if err != nil {
 		panic(err)
 	}
