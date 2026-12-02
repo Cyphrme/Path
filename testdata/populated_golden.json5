@@ -1,0 +1,365 @@
+// Golden vectors for Path and PathJS Populated().
+// Each object is Go's omitempty JSON for the input in `full`.
+// A comment above each case says why it is here and what it pins.
+{
+	"cases": [
+		// Empty input: no parts.
+		{
+			"full": "",
+		},
+
+		// Lone slash: PathCut strips the trailing slash, so there is no dir or file.
+		{
+			"full": "/",
+		},
+
+		// Bare file with no extension.
+		{
+			"full": "app",
+			"file": "app",
+			"file_base": "app",
+		},
+
+		// Absolute path: dir is "/".
+		{
+			"full": "/app",
+			"dir": "/",
+			"file": "app",
+			"file_base": "app",
+		},
+
+		// Single extension: ext and extBase are the same.
+		{
+			"full": "app.js",
+			"file": "app.js",
+			"file_base": "app",
+			"ext": ".js",
+			"ext_base": ".js",
+		},
+
+		// Relative directory and a multi-dot extension (ext vs extBase).
+		{
+			"full": "../a/e/app.min.js",
+			"dir": "../a/e/",
+			"file": "app.min.js",
+			"file_base": "app",
+			"ext": ".min.js",
+			"ext_base": ".js",
+		},
+
+		// Trailing slash is stripped; the last segment becomes the file.
+		{
+			"full": "dir/",
+			"file": "dir",
+			"file_base": "dir",
+		},
+
+		// Double trailing slash: after stripping one, dir is kept and file is empty.
+		{
+			"full": "dir//",
+			"dir": "dir/",
+		},
+
+		// Leading-dot name: no fileBase and no extBase (the dot is at index 0).
+		{
+			"full": ".hidden",
+			"file": ".hidden",
+			"ext": ".hidden",
+		},
+
+		// Leading-dot name with an extension: still no fileBase, but extBase is set.
+		{
+			"full": "/dir/.hidden.txt",
+			"dir": "/dir/",
+			"file": ".hidden.txt",
+			"ext": ".hidden.txt",
+			"ext_base": ".txt",
+		},
+
+		// README example: port, origin/postOrigin/uriBase, fragmentQuery without
+		// a leading "?", and file parts that keep the quag.
+		{
+			"full": "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
+			"dir": "https://cyphr.me:8081/bob/",
+			"file": "joe.txt?name=ferret#nose?name=bob",
+			"file_base": "joe",
+			"ext": ".txt?name=ferret#nose?name=bob",
+			"ext_base": ".txt?name=ferret#nose?name=bob",
+			"origin": "https://cyphr.me:8081",
+			"post_origin": "/bob/joe.txt?name=ferret#nose?name=bob",
+			"uri_base": "https://cyphr.me:8081/bob/joe.txt",
+			"scheme": "https",
+			"authority": "cyphr.me:8081",
+			"host": "cyphr.me",
+			"port": ":8081",
+			"uri_path": "/bob/joe.txt",
+			"query": "name=ferret",
+			"fragment": "nose?name=bob",
+			"anchor": "nose",
+			"fragment_query": "name=bob",
+			"quag": "?name=ferret#nose?name=bob",
+		},
+
+		// Root-only URI path: URIPath is empty, so Origin and URIBase are the same.
+		{
+			"full": "https://localhost:8081/",
+			"dir": "https://",
+			"file": "localhost:8081",
+			"file_base": "localhost:8081",
+			"origin": "https://localhost:8081",
+			"uri_base": "https://localhost:8081",
+			"scheme": "https",
+			"authority": "localhost:8081",
+			"host": "localhost",
+			"port": ":8081",
+		},
+
+		// Scheme is lowercased; host case is preserved.
+		{
+			"full": "HTTPS://Example.COM/A",
+			"dir": "HTTPS://Example.COM/",
+			"file": "A",
+			"file_base": "A",
+			"origin": "https://Example.COM",
+			"post_origin": "/A",
+			"uri_base": "https://Example.COM/A",
+			"scheme": "https",
+			"authority": "Example.COM",
+			"host": "Example.COM",
+			"uri_path": "/A",
+		},
+
+		// uriPath is percent-decoded; file and dir keep the raw form.
+		{
+			"full": "https://example.com/a%20b/c.txt",
+			"dir": "https://example.com/a%20b/",
+			"file": "c.txt",
+			"file_base": "c",
+			"ext": ".txt",
+			"ext_base": ".txt",
+			"origin": "https://example.com",
+			"post_origin": "/a b/c.txt",
+			"uri_base": "https://example.com/a b/c.txt",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"uri_path": "/a b/c.txt",
+		},
+
+		// Invalid percent-encoding: URL parse fails, so only file parts are set.
+		{
+			"full": "https://example.com/a%zz",
+			"dir": "https://example.com/",
+			"file": "a%zz",
+			"file_base": "a%zz",
+		},
+
+		// Userinfo is dropped from authority and origin.
+		{
+			"full": "https://user:pass@example.com:99/x",
+			"dir": "https://user:pass@example.com:99/",
+			"file": "x",
+			"file_base": "x",
+			"origin": "https://example.com:99",
+			"post_origin": "/x",
+			"uri_base": "https://example.com:99/x",
+			"scheme": "https",
+			"authority": "example.com:99",
+			"host": "example.com",
+			"port": ":99",
+			"uri_path": "/x",
+		},
+
+		// IPv6: Host and Port split on the first colon; Origin uses the full authority.
+		{
+			"full": "https://[::1]:8080/x",
+			"dir": "https://[::1]:8080/",
+			"file": "x",
+			"file_base": "x",
+			"origin": "https://[::1]:8080",
+			"post_origin": "/x",
+			"uri_base": "https://[::1]:8080/x",
+			"scheme": "https",
+			"authority": "[::1]:8080",
+			"host": "[",
+			"port": "::1]:8080",
+			"uri_path": "/x",
+		},
+
+		// Opaque URI: scheme and quag are set, but there is no origin.
+		{
+			"full": "mailto:joe@example.com?subject=hi#frag?a=b",
+			"file": "mailto:joe@example.com?subject=hi#frag?a=b",
+			"file_base": "mailto:joe@example",
+			"ext": ".com?subject=hi#frag?a=b",
+			"ext_base": ".com?subject=hi#frag?a=b",
+			"scheme": "mailto",
+			"query": "subject=hi",
+			"fragment": "frag?a=b",
+			"anchor": "frag",
+			"fragment_query": "a=b",
+			"quag": "?subject=hi#frag?a=b",
+		},
+
+		// Empty authority with a path: origin is "file://".
+		{
+			"full": "file:///etc/passwd",
+			"dir": "file:///etc/",
+			"file": "passwd",
+			"file_base": "passwd",
+			"origin": "file://",
+			"post_origin": "/etc/passwd",
+			"uri_base": "file:///etc/passwd",
+			"scheme": "file",
+			"uri_path": "/etc/passwd",
+		},
+
+		// Empty authority and a path of only "/": URIPath is empty, Origin == URIBase.
+		{
+			"full": "file:///",
+			"dir": "file://",
+			"origin": "file://",
+			"uri_base": "file://",
+			"scheme": "file",
+		},
+
+		// No path, query only: PostOrigin is just the quag.
+		{
+			"full": "https://example.com?a=1",
+			"dir": "https://",
+			"file": "example.com?a=1",
+			"file_base": "example",
+			"ext": ".com?a=1",
+			"ext_base": ".com?a=1",
+			"origin": "https://example.com",
+			"post_origin": "?a=1",
+			"uri_base": "https://example.com",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"query": "a=1",
+			"quag": "?a=1",
+		},
+
+		// Fragment query with an empty anchor (fragment starts with "?").
+		{
+			"full": "https://example.com#?a=b",
+			"dir": "https://",
+			"file": "example.com#?a=b",
+			"file_base": "example",
+			"ext": ".com#?a=b",
+			"ext_base": ".com#?a=b",
+			"origin": "https://example.com",
+			"post_origin": "#?a=b",
+			"uri_base": "https://example.com",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"fragment": "?a=b",
+			"fragment_query": "a=b",
+			"quag": "#?a=b",
+		},
+
+		// Extra "?" and "#": fragmentQuery is everything after the first "?" in the fragment.
+		{
+			"full": "https://example.com/a?b?c#d?e?f#g",
+			"dir": "https://example.com/",
+			"file": "a?b?c#d?e?f#g",
+			"file_base": "a?b?c#d?e?f#g",
+			"origin": "https://example.com",
+			"post_origin": "/a?b?c#d?e?f#g",
+			"uri_base": "https://example.com/a",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"uri_path": "/a",
+			"query": "b?c",
+			"fragment": "d?e?f#g",
+			"anchor": "d",
+			"fragment_query": "e?f#g",
+			"quag": "?b?c#d?e?f#g",
+		},
+
+		// Trailing slash is kept in URIPath, but PathCut still strips it for file parts.
+		{
+			"full": "https://example.com/dir/",
+			"dir": "https://example.com/",
+			"file": "dir",
+			"file_base": "dir",
+			"origin": "https://example.com",
+			"post_origin": "/dir/",
+			"uri_base": "https://example.com/dir/",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"uri_path": "/dir/",
+		},
+
+		// Windows path: treated as scheme "c", with no authority and no origin.
+		{
+			"full": "C:/Windows/file.txt",
+			"dir": "C:/Windows/",
+			"file": "file.txt",
+			"file_base": "file",
+			"ext": ".txt",
+			"ext_base": ".txt",
+			"scheme": "c",
+			"uri_path": "/Windows/file.txt",
+		},
+
+		// Backslash is not a path separator.
+		{
+			"full": "c:\\Windows\\file.txt",
+			"file": "c:\\Windows\\file.txt",
+			"file_base": "c:\\Windows\\file",
+			"ext": ".txt",
+			"ext_base": ".txt",
+			"scheme": "c",
+		},
+
+		// Scheme only, no authority.
+		{
+			"full": "http:",
+			"file": "http:",
+			"file_base": "http:",
+			"scheme": "http",
+		},
+
+		// Path-only URI (no "//"): no origin.
+		{
+			"full": "http:/",
+			"file": "http:",
+			"file_base": "http:",
+			"scheme": "http",
+		},
+
+		// Plus signs are not decoded to spaces.
+		{
+			"full": "https://example.com/a+b?c+d#e+f",
+			"dir": "https://example.com/",
+			"file": "a+b?c+d#e+f",
+			"file_base": "a+b?c+d#e+f",
+			"origin": "https://example.com",
+			"post_origin": "/a+b?c+d#e+f",
+			"uri_base": "https://example.com/a+b",
+			"scheme": "https",
+			"authority": "example.com",
+			"host": "example.com",
+			"uri_path": "/a+b",
+			"query": "c+d",
+			"fragment": "e+f",
+			"anchor": "e+f",
+			"quag": "?c+d#e+f",
+		},
+
+		// Invalid scheme: PathCut still splits on "://".
+		{
+			"full": "1http://x.com/",
+			"dir": "1http://",
+			"file": "x.com",
+			"file_base": "x",
+			"ext": ".com",
+			"ext_base": ".com",
+		},
+	],
+}

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"testing"
+
+	"github.com/zamicol/json5"
 )
 
 func ExamplePopulated_file() {
@@ -199,88 +201,26 @@ func ExamplePathCut() {
 	// dir: https:// file: localhost:8081
 }
 
-func TestPopulated_readmeURI(t *testing.T) {
-	p := Populated("https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob")
-	tests := []struct{ name, got, want string }{
-		{"Origin", p.Origin, "https://cyphr.me:8081"},
-		{"PostOrigin", p.PostOrigin, "/bob/joe.txt?name=ferret#nose?name=bob"},
-		{"URIBase", p.URIBase, "https://cyphr.me:8081/bob/joe.txt"},
-		{"Quag", p.Quag, "?name=ferret#nose?name=bob"},
-		{"Scheme", p.Scheme, "https"},
-		{"Authority", p.Authority, "cyphr.me:8081"},
-		{"Host", p.Host, "cyphr.me"},
-		{"Port", p.Port, ":8081"},
-		{"URIPath", p.URIPath, "/bob/joe.txt"},
-		{"Query", p.Query, "name=ferret"},
-		{"Fragment", p.Fragment, "nose?name=bob"},
-		{"Anchor", p.Anchor, "nose"},
-		{"FragmentQuery", p.FragmentQuery, "name=bob"},
-		{"Dir", p.Dir, "https://cyphr.me:8081/bob/"},
-		{"File", p.File, "joe.txt?name=ferret#nose?name=bob"},
-		{"FileBase", p.FileBase, "joe"},
-		{"Ext", p.Ext, ".txt?name=ferret#nose?name=bob"},
-		{"ExtBase", p.ExtBase, ".txt?name=ferret#nose?name=bob"},
-	}
-	for _, tt := range tests {
-		if tt.got != tt.want {
-			t.Errorf("%s: got %q, want %q", tt.name, tt.got, tt.want)
-		}
-	}
-}
-
-func TestPopulated_originParts(t *testing.T) {
-	// Explicit cases for Origin, PostOrigin, and URIBase, including
-	// empty authority, missing authority, and a path of only "/".
-	cases := []struct {
-		full, origin, postOrigin, uriBase string
-	}{
-		{"https://cyphr.me/coze", "https://cyphr.me", "/coze", "https://cyphr.me/coze"},
-		{"https://localhost:8081/", "https://localhost:8081", "", "https://localhost:8081"},
-		{"https://localhost:8081", "https://localhost:8081", "", "https://localhost:8081"},
-		{"https://example.com?a=1", "https://example.com", "?a=1", "https://example.com"},
-		{"https://example.com#a", "https://example.com", "#a", "https://example.com"},
-		{"https://example.com/#frag", "https://example.com", "#frag", "https://example.com"},
-		{"http://", "http://", "", "http://"},
-		{"http:///x", "http://", "/x", "http:///x"},
-		{"file:///etc/passwd", "file://", "/etc/passwd", "file:///etc/passwd"},
-		{"file:///", "file://", "", "file://"},
-		{"mailto:joe@example.com", "", "", ""},
-		{"mailto:joe@example.com?subject=hi#frag?a=b", "", "", ""},
-		{"http:", "", "", ""},
-		{"http:/", "", "", ""},
-		{"C:/Windows/file.txt", "", "", ""},
-		{"https://user:pass@example.com:99/x", "https://example.com:99", "/x", "https://example.com:99/x"},
-		{"https://[::1]:8080/x", "https://[::1]:8080", "/x", "https://[::1]:8080/x"},
-		{"HTTPS://Example.COM/A", "https://Example.COM", "/A", "https://Example.COM/A"},
-		{"app.min.js", "", "", ""},
-		{"", "", "", ""},
-	}
-	for _, tt := range cases {
-		p := Populated(tt.full)
-		if p.Origin != tt.origin || p.PostOrigin != tt.postOrigin || p.URIBase != tt.uriBase {
-			t.Errorf("%q:\n  Origin     got %q want %q\n  PostOrigin got %q want %q\n  URIBase    got %q want %q",
-				tt.full, p.Origin, tt.origin, p.PostOrigin, tt.postOrigin, p.URIBase, tt.uriBase)
-		}
-	}
-}
-
 func TestPopulated_golden(t *testing.T) {
-	raw, err := os.ReadFile("testdata/populated_golden.json")
+	raw, err := os.ReadFile("testdata/populated_golden.json5")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var golden struct {
-		Cases []json.RawMessage `json:"cases"`
+		Cases []map[string]string `json:"cases"`
 	}
-	if err := json.Unmarshal(raw, &golden); err != nil {
+	// json5 is a test-only dependency, used to allow comments in the golden file.
+	if err := json5.Unmarshal(raw, &golden); err != nil {
 		t.Fatal(err)
 	}
-	for i, wantRaw := range golden.Cases {
-		var want map[string]string
-		if err := json.Unmarshal(wantRaw, &want); err != nil {
-			t.Fatalf("case %d: %v", i, err)
+	if len(golden.Cases) == 0 {
+		t.Fatal("no golden cases")
+	}
+	for i, want := range golden.Cases {
+		full, ok := want["full"]
+		if !ok {
+			t.Fatalf("case %d: missing full", i)
 		}
-		full := want["full"]
 		gotRaw, err := json.Marshal(Populated(full))
 		if err != nil {
 			t.Fatalf("%q: %v", full, err)
@@ -290,7 +230,7 @@ func TestPopulated_golden(t *testing.T) {
 			t.Fatalf("%q: %v", full, err)
 		}
 		if len(got) != len(want) {
-			t.Errorf("%q: field count got %d want %d\n  got  %s\n  want %s", full, len(got), len(want), gotRaw, wantRaw)
+			t.Errorf("%q: field count got %d want %d\n  got  %s\n  want %v", full, len(got), len(want), gotRaw, want)
 			continue
 		}
 		for k, wv := range want {
