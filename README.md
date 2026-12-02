@@ -40,17 +40,37 @@ Naming for URI Paths
 | Query                | name=ferret                 |
 | Fragment             | nose?name=bob               |
 | Anchor               | nose                        |
-| FragmentQuery        | ?name=bob                   |
+| FragmentQuery        | name=bob                    |
 
-Additionally, the file path information will be populated. 
+Additionally, the file path information will be populated.  File path
+parts are computed from the full path, so for a URI with a quag the quag is
+part of the file and extension.
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
 | Directory (dir)      | https://cyphr.me:8081/bob/           |
-| File (filename)      | joe.txt                              |
+| File (filename)      | joe.txt?name=ferret#nose?name=bob    |
 | FileBase             | joe                                  |
-| Extension (ext)      | .txt                                 |
-| Extension base       | .txt                                 |
+| Extension (ext)      | .txt?name=ferret#nose?name=bob       |
+| Extension base       | .txt?name=ferret#nose?name=bob       |
 
+
+# Origin, PostOrigin, and URIBase
+
+These fields are populated only when the URI has an authority (`scheme://...`),
+including an empty authority such as `http://` or `file:///etc/passwd`.  They
+are left empty for opaque URIs (`mailto:joe@example.com`) and path-only URIs
+(`http:/x`, `c:/Windows/file.txt`).
+
+| Field      | Construction              | Example                                      |
+| ---------- | ------------------------- | -------------------------------------------- |
+| Origin     | `scheme + "://" + authority` | `https://cyphr.me:8081`                   |
+| PostOrigin | `URIPath + Quag`          | `/bob/joe.txt?name=ferret#nose?name=bob`     |
+| URIBase    | `Origin + URIPath`        | `https://cyphr.me:8081/bob/joe.txt`          |
+
+If the URI path is only `/`, `URIPath` is left empty.  In that case `Origin`
+and `URIBase` are the same, and `PostOrigin` is just the quag (if any).  For
+example, `https://localhost:8081/` has Origin and URIBase
+`https://localhost:8081` and an empty PostOrigin.
 
 # File Path
 
@@ -78,7 +98,7 @@ File path parts
 | File (filename)      | app.min.js                           |
 | FileBase             | app                                  |
 | Extension (ext)      | .min.js                              |
-| Ext Base (ext_base)  | .js                
+| Ext Base (ext_base)  | .js                                  |
 
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
@@ -115,7 +135,8 @@ Parts of the URL:
 
 
 Where `nose?name=bob` is the **fragment**, `nose` is the **fragment anchor**,
-and `?name=bob` is the **fragment query**. 
+and `name=bob` is the **fragment query**.  `FragmentQuery` does not include
+the leading `?`; it is everything after the first `?` in the fragment.
 
 See [RFC 3986 for query
 parameters](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) and [Wikipedia](https://en.wikipedia.org/wiki/URI_fragment).
@@ -141,6 +162,7 @@ The quag includes `?` and `#`.
 
 
 # See also:
+- [PathJS](https://github.com/Cyphrme/PathJS) (JavaScript port)
 - [FileVer][FileVer]
 - [URLFormJS](https://github.com/Cyphrme/URLFormJS)
 
