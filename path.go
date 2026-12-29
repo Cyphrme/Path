@@ -19,9 +19,9 @@ type PathParts struct {
 	ExtBase  string `json:"ext_base,omitempty"`  // Base Extension, furthest to the right.  E.g. `.js`
 
 	// Example: https://example.com:8081/bob/joe.txt?name=ferret#nose?name=bob
-	// Origin // TODO
-	// PostOrigin //TODO
-	// URIBase   // TODO
+	Origin        string `json:"origin,omitempty"`         // e.g. `https://example.com:8081`
+	PostOrigin    string `json:"post_origin,omitempty"`    // e.g. `/bob/joe.txt?name=ferret#nose?name=bob`
+	URIBase       string `json:"uri_base,omitempty"`       // e.g. `https://example.com:8081/bob/joe.txt`
 	Scheme        string `json:"scheme,omitempty"`         // e.g. `https`
 	Authority     string `json:"authority,omitempty"`      // e.g. `example.com:8081`
 	Host          string `json:"host,omitempty"`           // e.g. `example.com`
@@ -30,7 +30,7 @@ type PathParts struct {
 	Query         string `json:"query,omitempty"`          // e.g. `name=ferret`
 	Fragment      string `json:"fragment,omitempty"`       // e.g. `nose?name=bob`
 	Anchor        string `json:"anchor,omitempty"`         // e.g. `nose`
-	FragmentQuery string `json:"fragment_query,omitempty"` // e.g. `?name=bob`
+	FragmentQuery string `json:"fragment_query,omitempty"` // e.g. `name=bob`
 	Quag          string `json:"quag,omitempty"`           // e.g. `?name=ferret#nose?name=bob`
 }
 
@@ -50,7 +50,7 @@ func (p *PathParts) Populate() {
 	if li > 0 {
 		p.ExtBase = string(p.File[li:])
 	}
-	// URL.  Will no populate unless scheme is present.
+	// URL.  Will not populate unless scheme is present.
 	u, err := url.Parse(p.Full)
 	if err != nil || u.Scheme == "" {
 		return
@@ -74,6 +74,31 @@ func (p *PathParts) Populate() {
 	if p.Fragment != "" {
 		p.Quag += "#" + p.Fragment
 	}
+
+	// Origin, PostOrigin, and URIBase are only populated for URIs with an
+	// authority component (scheme://...), including an empty authority such
+	// as "http://" or "file:///etc/passwd".
+	//
+	// Origin is scheme + "://" + authority, PostOrigin is URIPath + Quag,
+	// and URIBase is Origin + URIPath.
+	if hasAuthority(p.Full) {
+		p.Origin = p.Scheme + "://" + p.Authority
+		p.PostOrigin = p.URIPath + p.Quag
+		p.URIBase = p.Origin + p.URIPath
+	}
+}
+
+// hasAuthority reports whether full includes a "//" authority after the
+// scheme, as in "https://example.com" or "http://".  Opaque URIs
+// ("mailto:x") and path-only URIs ("http:/x", "c:/Windows") return false.
+func hasAuthority(full string) bool {
+	s, _, _ := strings.Cut(full, "#")
+	_, rest, found := strings.Cut(s, ":")
+	if !found {
+		return false
+	}
+	rest, _, _ = strings.Cut(rest, "?")
+	return strings.HasPrefix(rest, "//")
 }
 
 // Populated returns a populated PathParts struct.
