@@ -77,14 +77,14 @@
 		},
 
 		// README example: port, fragmentQuery without
-		// a leading "?", and file parts that keep the quag.
+		// a leading "?", and file parts that exclude the quag.
 		{
 			"full": "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
 			"dir": "https://cyphr.me:8081/bob/",
-			"file": "joe.txt?name=ferret#nose?name=bob",
+			"file": "joe.txt",
 			"file_base": "joe",
-			"ext": ".txt?name=ferret#nose?name=bob",
-			"ext_base": ".txt?name=ferret#nose?name=bob",
+			"ext": ".txt",
+			"ext_base": ".txt",
 			"scheme": "https",
 			"authority": "cyphr.me:8081",
 			"host": "cyphr.me",
@@ -172,10 +172,10 @@
 		// Opaque URI: scheme and quag are set, but there is no authority or path.
 		{
 			"full": "mailto:joe@example.com?subject=hi#frag?a=b",
-			"file": "mailto:joe@example.com?subject=hi#frag?a=b",
+			"file": "mailto:joe@example.com",
 			"file_base": "mailto:joe@example",
-			"ext": ".com?subject=hi#frag?a=b",
-			"ext_base": ".com?subject=hi#frag?a=b",
+			"ext": ".com",
+			"ext_base": ".com",
 			"scheme": "mailto",
 			"query": "subject=hi",
 			"fragment": "frag?a=b",
@@ -205,10 +205,10 @@
 		{
 			"full": "https://example.com?a=1",
 			"dir": "https://",
-			"file": "example.com?a=1",
+			"file": "example.com",
 			"file_base": "example",
-			"ext": ".com?a=1",
-			"ext_base": ".com?a=1",
+			"ext": ".com",
+			"ext_base": ".com",
 			"scheme": "https",
 			"authority": "example.com",
 			"host": "example.com",
@@ -220,10 +220,10 @@
 		{
 			"full": "https://example.com#?a=b",
 			"dir": "https://",
-			"file": "example.com#?a=b",
+			"file": "example.com",
 			"file_base": "example",
-			"ext": ".com#?a=b",
-			"ext_base": ".com#?a=b",
+			"ext": ".com",
+			"ext_base": ".com",
 			"scheme": "https",
 			"authority": "example.com",
 			"host": "example.com",
@@ -236,8 +236,8 @@
 		{
 			"full": "https://example.com/a?b?c#d?e?f#g",
 			"dir": "https://example.com/",
-			"file": "a?b?c#d?e?f#g",
-			"file_base": "a?b?c#d?e?f#g",
+			"file": "a",
+			"file_base": "a",
 			"scheme": "https",
 			"authority": "example.com",
 			"host": "example.com",
@@ -303,8 +303,8 @@
 		{
 			"full": "https://example.com/a+b?c+d#e+f",
 			"dir": "https://example.com/",
-			"file": "a+b?c+d#e+f",
-			"file_base": "a+b?c+d#e+f",
+			"file": "a+b",
+			"file_base": "a+b",
 			"scheme": "https",
 			"authority": "example.com",
 			"host": "example.com",
