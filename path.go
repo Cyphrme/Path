@@ -38,7 +38,16 @@ type PathParts struct {
 // FileVer exists, but other FileVer specific fields will populate regardless
 // (such as Bare).
 func (p *PathParts) Populate() {
-	p.Dir, p.File = PathCut(p.Full)
+	u, err := url.Parse(p.Full)
+	full := p.Full
+	// For a URI, file parts come from the raw path only, without the query
+	// or fragment.  Plain file paths (no scheme) are used as given.
+	if err == nil && u.Scheme != "" {
+		if i := strings.IndexAny(full, "?#"); i >= 0 {
+			full = full[:i]
+		}
+	}
+	p.Dir, p.File = PathCut(full)
 
 	// strings.Cut splits on first instance of char but excludes first "." in ext.
 	var found bool
@@ -51,7 +60,6 @@ func (p *PathParts) Populate() {
 		p.ExtBase = string(p.File[li:])
 	}
 	// URL.  Will not populate unless scheme is present.
-	u, err := url.Parse(p.Full)
 	if err != nil || u.Scheme == "" {
 		return
 	}
