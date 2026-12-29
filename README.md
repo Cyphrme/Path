@@ -40,18 +40,16 @@ Naming for URI Paths
 | Query                | name=ferret                 |
 | Fragment             | nose?name=bob               |
 | Anchor               | nose                        |
-| FragmentQuery        | name=bob                    |
+| FragmentQuery        | ?name=bob                   |
 
-Additionally, the file path information will be populated.  File path
-parts are computed from the full path, so for a URI with a quag the quag is
-part of the file and extension.
+Additionally, the file path information will be populated. 
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
 | Directory (dir)      | https://cyphr.me:8081/bob/           |
-| File (filename)      | joe.txt?name=ferret#nose?name=bob    |
+| File (filename)      | joe.txt                              |
 | FileBase             | joe                                  |
-| Extension (ext)      | .txt?name=ferret#nose?name=bob       |
-| Extension base       | .txt?name=ferret#nose?name=bob       |
+| Extension (ext)      | .txt                                 |
+| Extension base       | .txt                                 |
 
 
 # File Path
@@ -117,8 +115,9 @@ Parts of the URL:
 
 
 Where `nose?name=bob` is the **fragment**, `nose` is the **fragment anchor**,
-and `name=bob` is the **fragment query**.  `FragmentQuery` does not include
-the leading `?`; it is everything after the first `?` in the fragment.
+and `?name=bob` is the **fragment query**. 
+
+The `FragmentQuery` field drops the inferred leading `?` (e.g. `name=bob`).
 
 See [RFC 3986 for query
 parameters](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) and [Wikipedia](https://en.wikipedia.org/wiki/URI_fragment).
