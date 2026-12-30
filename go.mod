@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/cyphrme/coz v1.0.0
-	github.com/zamicol/json5 v0.0.0-20261126175643-d2ce649e6e08 // test only
+	github.com/zamicol/json5 v0.0.0-20261230040916-ef1791e5661d // test only
 )
 
 require (
