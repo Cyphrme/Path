@@ -1,7 +1,12 @@
 package path
 
 import (
+	"bytes"
 	"fmt"
+	"os"
+	"testing"
+
+	"github.com/zamicol/json5"
 )
 
 func ExamplePopulated_file() {
@@ -181,4 +186,25 @@ func ExamplePathCut() {
 	// dir: https://cyphr.me/assets/img/ file: cyphrme_long.png
 	// dir: https:// file: localhost:8081
 	// dir: https:// file: localhost:8081
+}
+
+func TestPopulated_golden(t *testing.T) {
+	raw, err := os.ReadFile("testdata/populated_golden.json5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []PathParts
+	dec := json5.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&cases); err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) == 0 {
+		t.Fatal("no golden cases")
+	}
+	for _, want := range cases {
+		if got := *Populated(want.Full); got != want {
+			t.Errorf("%q:\ngot  %+v\nwant %+v", want.Full, got, want)
+		}
+	}
 }

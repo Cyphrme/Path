@@ -1,5 +1,7 @@
 github.com/cyphrme/coz v1.0.0 h1:m6IQ3h/s7sch2lhMPTfCLy2DD63U+yJfivjJ3Ba4fio=
 github.com/cyphrme/coz v1.0.0/go.mod h1:8IKpXO/Be20+IycrRTBTgHlYgV+RsGAxupBxwIf7ads=
+github.com/zamicol/json5 v0.0.0-20261230040916-ef1791e5661d h1:zaUf6x/k/yAZ1rvO1WGUZQ4QJrqTTmt/XGi/Qe9rOBY=
+github.com/zamicol/json5 v0.0.0-20261230040916-ef1791e5661d/go.mod h1:mh+Hlnvis3zrnfgrwu3YDbLeUR2dGVe/15XcjSZpCpo=
 golang.org/x/crypto v0.46.0 h1:cKRW/pmt1pKAfetfu+RCEvjvZkA9RimPbh7bhFjGVBU=
 golang.org/x/crypto v0.46.0/go.mod h1:Evb/oLKmMraqjZ2iQTwDwvCtJkczlDuTmdJXoZVzqU0=
 golang.org/x/exp v0.0.0-20220722155223-a9213eeb770e h1:+WEEuIdZHnUeJJmEUjyYC2gfUMj69yZXw17EnHg/otA=

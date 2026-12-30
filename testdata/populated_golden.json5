@@ -1,0 +1,169 @@
+// Golden vectors for Path and PathJS Populated().
+// Each object lists every non-empty field for the input in `full`.
+[
+	// Plain path: a trailing slash is stripped and the last segment becomes the file.
+	{
+		"full": "dir/",
+		"file": "dir", "file_base": "dir",
+	},
+
+	// Plain path: only one trailing slash is stripped, leaving an empty file.
+	{
+		"full": "dir//",
+		"dir": "dir/",
+	},
+
+	// Leading dot: the whole name is an extension, with no file base or base extension.
+	{
+		"full": ".hidden",
+		"file": ".hidden", "ext": ".hidden",
+	},
+
+	// Plain path without a scheme: ? and # are part of the file name.
+	{
+		"full": "dir/file.txt?x#y",
+		"dir": "dir/", "file": "file.txt?x#y", "file_base": "file", "ext": ".txt?x#y", "ext_base": ".txt?x#y",
+	},
+
+	// README URI: every part is present; file parts exclude the query and fragment.
+	{
+		"full": "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
+		"dir": "https://cyphr.me:8081/bob/", "file": "joe.txt", "file_base": "joe", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "https", "authority": "cyphr.me:8081", "host": "cyphr.me", "port": ":8081", "uri_path": "/bob/joe.txt",
+		"query": "name=ferret", "fragment": "nose?name=bob", "anchor": "nose", "fragment_query": "name=bob",
+		"quag": "?name=ferret#nose?name=bob",
+	},
+
+	// No path, query only: file parts are the same as for the URI without the query.
+	{
+		"full": "https://example.com?a=1",
+		"dir": "https://", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"scheme": "https", "authority": "example.com", "host": "example.com",
+		"query": "a=1", "quag": "?a=1",
+	},
+
+	// URI trailing slash: URIPath keeps it, while file parts strip it.
+	{
+		"full": "https://example.com/dir/?a=1",
+		"dir": "https://example.com/", "file": "dir", "file_base": "dir",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/dir/",
+		"query": "a=1", "quag": "?a=1",
+	},
+
+	// Empty query: the bare ? delimiter is still excluded from file parts.
+	{
+		"full": "https://example.com/a.txt?",
+		"dir": "https://example.com/", "file": "a.txt", "file_base": "a", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a.txt",
+	},
+
+	// Slashes and :// inside a query do not affect the directory or file.
+	{
+		"full": "https://example.com/a/b.txt?next=https://x.test/y/z",
+		"dir": "https://example.com/a/", "file": "b.txt", "file_base": "b", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a/b.txt",
+		"query": "next=https://x.test/y/z", "quag": "?next=https://x.test/y/z",
+	},
+
+	// Percent encoding: file parts keep the raw form; encoded delimiters do not start a query or fragment.
+	{
+		"full": "https://example.com/a%3Fb%23c.txt?x",
+		"dir": "https://example.com/", "file": "a%3Fb%23c.txt", "file_base": "a%3Fb%23c", "ext": ".txt",
+		"ext_base": ".txt",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a?b#c.txt",
+		"query": "x", "quag": "?x",
+	},
+
+	// Opaque URI: scheme and query are set, but there is no authority or path.
+	{
+		"full": "mailto:joe@example.com?subject=hi",
+		"file": "mailto:joe@example.com", "file_base": "mailto:joe@example", "ext": ".com", "ext_base": ".com",
+		"scheme": "mailto",
+		"query": "subject=hi", "quag": "?subject=hi",
+	},
+
+	// Scheme is lowercased; host case is preserved.
+	{
+		"full": "HTTPS://Example.COM/A",
+		"dir": "HTTPS://Example.COM/", "file": "A", "file_base": "A",
+		"scheme": "https", "authority": "Example.COM", "host": "Example.COM", "uri_path": "/A",
+	},
+
+	// Invalid percent encoding: only file parts are set.
+	{
+		"full": "https://example.com/a%zz",
+		"dir": "https://example.com/", "file": "a%zz", "file_base": "a%zz",
+	},
+
+	// Userinfo is dropped from authority.
+	{
+		"full": "https://user:pass@example.com:99/x",
+		"dir": "https://user:pass@example.com:99/", "file": "x", "file_base": "x",
+		"scheme": "https", "authority": "example.com:99", "host": "example.com", "port": ":99", "uri_path": "/x",
+	},
+
+	// IPv6: host and port split on the first colon; authority keeps the full host and port.
+	{
+		"full": "https://[::1]:8080/x",
+		"dir": "https://[::1]:8080/", "file": "x", "file_base": "x",
+		"scheme": "https", "authority": "[::1]:8080", "host": "[", "port": "::1]:8080", "uri_path": "/x",
+	},
+
+	// Empty authority: file:///... still has a path.
+	{
+		"full": "file:///etc/passwd",
+		"dir": "file:///etc/", "file": "passwd", "file_base": "passwd",
+		"scheme": "file", "uri_path": "/etc/passwd",
+	},
+
+	// No path, fragment only: a fragment starting with ? has a fragment query and no anchor.
+	{
+		"full": "https://example.com#?a=b",
+		"dir": "https://", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"scheme": "https", "authority": "example.com", "host": "example.com",
+		"fragment": "?a=b", "fragment_query": "a=b", "quag": "#?a=b",
+	},
+
+	// Repeated delimiters: each split uses the first delimiter.
+	{
+		"full": "https://example.com/a?b?c#d?e?f#g",
+		"dir": "https://example.com/", "file": "a", "file_base": "a",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a",
+		"query": "b?c", "fragment": "d?e?f#g", "anchor": "d", "fragment_query": "e?f#g", "quag": "?b?c#d?e?f#g",
+	},
+
+	// Windows drive path is parsed as scheme c, with a path and no authority.
+	{
+		"full": "C:/Windows/file.txt",
+		"dir": "C:/Windows/", "file": "file.txt", "file_base": "file", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "c", "uri_path": "/Windows/file.txt",
+	},
+
+	// Backslash is not a path separator on non-Windows systems.
+	{
+		"full": "c:\\Windows\\file.txt",
+		"file": "c:\\Windows\\file.txt", "file_base": "c:\\Windows\\file", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "c",
+	},
+
+	// Scheme only: no authority and no path.
+	{
+		"full": "http:",
+		"file": "http:", "file_base": "http:",
+		"scheme": "http",
+	},
+
+	// Plus signs are not decoded to spaces.
+	{
+		"full": "https://example.com/a+b?c+d#e+f",
+		"dir": "https://example.com/", "file": "a+b", "file_base": "a+b",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a+b",
+		"query": "c+d", "fragment": "e+f", "anchor": "e+f", "quag": "?c+d#e+f",
+	},
+
+	// Invalid scheme: treated as a plain path.
+	{
+		"full": "1http://x.com/",
+		"dir": "1http://", "file": "x.com", "file_base": "x", "ext": ".com", "ext_base": ".com",
+	},
+]
