@@ -1,7 +1,7 @@
 package path
 
 import (
-	"encoding/json"
+	"bytes"
 	"fmt"
 	"os"
 	"testing"
@@ -206,37 +206,18 @@ func TestPopulated_golden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var golden struct {
-		Cases []map[string]string `json:"cases"`
-	}
-	// json5 is a test-only dependency, used to allow comments in the golden file.
-	if err := json5.Unmarshal(raw, &golden); err != nil {
+	var cases []PathParts
+	dec := json5.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(golden.Cases) == 0 {
+	if len(cases) == 0 {
 		t.Fatal("no golden cases")
 	}
-	for i, want := range golden.Cases {
-		full, ok := want["full"]
-		if !ok {
-			t.Fatalf("case %d: missing full", i)
-		}
-		gotRaw, err := json.Marshal(Populated(full))
-		if err != nil {
-			t.Fatalf("%q: %v", full, err)
-		}
-		var got map[string]string
-		if err := json.Unmarshal(gotRaw, &got); err != nil {
-			t.Fatalf("%q: %v", full, err)
-		}
-		if len(got) != len(want) {
-			t.Errorf("%q: field count got %d want %d\n  got  %s\n  want %v", full, len(got), len(want), gotRaw, want)
-			continue
-		}
-		for k, wv := range want {
-			if got[k] != wv {
-				t.Errorf("%q: %s got %q want %q", full, k, got[k], wv)
-			}
+	for _, want := range cases {
+		if got := *Populated(want.Full); got != want {
+			t.Errorf("%q:\ngot  %+v\nwant %+v", want.Full, got, want)
 		}
 	}
 }
