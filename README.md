@@ -52,6 +52,24 @@ Additionally, the file path information will be populated.
 | Extension base       | .txt                                 |
 
 
+# Origin, PostOrigin, and URIBase
+
+These fields are populated only when the URI has an authority (`scheme://...`),
+including an empty authority such as `http://` or `file:///etc/passwd`.  They
+are left empty for opaque URIs (`mailto:joe@example.com`) and path-only URIs
+(`http:/x`, `c:/Windows/file.txt`).
+
+| Field      | Construction              | Example                                      |
+| ---------- | ------------------------- | -------------------------------------------- |
+| Origin     | `scheme + "://" + authority` | `https://cyphr.me:8081`                   |
+| PostOrigin | `URIPath + Quag`          | `/bob/joe.txt?name=ferret#nose?name=bob`     |
+| URIBase    | `Origin + URIPath`        | `https://cyphr.me:8081/bob/joe.txt`          |
+
+If the URI path is only `/`, `URIPath` is left empty.  In that case `Origin`
+and `URIBase` are the same, and `PostOrigin` is just the quag (if any).  For
+example, `https://localhost:8081/` has Origin and URIBase
+`https://localhost:8081` and an empty PostOrigin.
+
 # File Path
 
 ```
@@ -143,6 +161,7 @@ The quag includes `?` and `#`.
 
 
 # See also:
+- [PathJS](https://github.com/Cyphrme/PathJS) (JavaScript port)
 - [FileVer][FileVer]
 - [URLFormJS](https://github.com/Cyphrme/URLFormJS)
 

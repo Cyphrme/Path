@@ -29,6 +29,8 @@
 	{
 		"full": "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
 		"dir": "https://cyphr.me:8081/bob/", "file": "joe.txt", "file_base": "joe", "ext": ".txt", "ext_base": ".txt",
+		"origin": "https://cyphr.me:8081", "post_origin": "/bob/joe.txt?name=ferret#nose?name=bob",
+		"uri_base": "https://cyphr.me:8081/bob/joe.txt",
 		"scheme": "https", "authority": "cyphr.me:8081", "host": "cyphr.me", "port": ":8081", "uri_path": "/bob/joe.txt",
 		"query": "name=ferret", "fragment": "nose?name=bob", "anchor": "nose", "fragment_query": "name=bob",
 		"quag": "?name=ferret#nose?name=bob",
@@ -38,6 +40,7 @@
 	{
 		"full": "https://example.com?a=1",
 		"dir": "https://", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"origin": "https://example.com", "post_origin": "?a=1", "uri_base": "https://example.com",
 		"scheme": "https", "authority": "example.com", "host": "example.com",
 		"query": "a=1", "quag": "?a=1",
 	},
@@ -46,6 +49,7 @@
 	{
 		"full": "https://example.com/dir/?a=1",
 		"dir": "https://example.com/", "file": "dir", "file_base": "dir",
+		"origin": "https://example.com", "post_origin": "/dir/?a=1", "uri_base": "https://example.com/dir/",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/dir/",
 		"query": "a=1", "quag": "?a=1",
 	},
@@ -54,6 +58,7 @@
 	{
 		"full": "https://example.com/a.txt?",
 		"dir": "https://example.com/", "file": "a.txt", "file_base": "a", "ext": ".txt", "ext_base": ".txt",
+		"origin": "https://example.com", "post_origin": "/a.txt", "uri_base": "https://example.com/a.txt",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a.txt",
 	},
 
@@ -61,6 +66,8 @@
 	{
 		"full": "https://example.com/a/b.txt?next=https://x.test/y/z",
 		"dir": "https://example.com/a/", "file": "b.txt", "file_base": "b", "ext": ".txt", "ext_base": ".txt",
+		"origin": "https://example.com", "post_origin": "/a/b.txt?next=https://x.test/y/z",
+		"uri_base": "https://example.com/a/b.txt",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a/b.txt",
 		"query": "next=https://x.test/y/z", "quag": "?next=https://x.test/y/z",
 	},
@@ -70,6 +77,7 @@
 		"full": "https://example.com/a%3Fb%23c.txt?x",
 		"dir": "https://example.com/", "file": "a%3Fb%23c.txt", "file_base": "a%3Fb%23c", "ext": ".txt",
 		"ext_base": ".txt",
+		"origin": "https://example.com", "post_origin": "/a?b#c.txt?x", "uri_base": "https://example.com/a?b#c.txt",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a?b#c.txt",
 		"query": "x", "quag": "?x",
 	},
@@ -86,6 +94,7 @@
 	{
 		"full": "HTTPS://Example.COM/A",
 		"dir": "HTTPS://Example.COM/", "file": "A", "file_base": "A",
+		"origin": "https://Example.COM", "post_origin": "/A", "uri_base": "https://Example.COM/A",
 		"scheme": "https", "authority": "Example.COM", "host": "Example.COM", "uri_path": "/A",
 	},
 
@@ -99,6 +108,7 @@
 	{
 		"full": "https://user:pass@example.com:99/x",
 		"dir": "https://user:pass@example.com:99/", "file": "x", "file_base": "x",
+		"origin": "https://example.com:99", "post_origin": "/x", "uri_base": "https://example.com:99/x",
 		"scheme": "https", "authority": "example.com:99", "host": "example.com", "port": ":99", "uri_path": "/x",
 	},
 
@@ -106,6 +116,7 @@
 	{
 		"full": "https://[::1]:8080/x",
 		"dir": "https://[::1]:8080/", "file": "x", "file_base": "x",
+		"origin": "https://[::1]:8080", "post_origin": "/x", "uri_base": "https://[::1]:8080/x",
 		"scheme": "https", "authority": "[::1]:8080", "host": "[", "port": "::1]:8080", "uri_path": "/x",
 	},
 
@@ -113,6 +124,7 @@
 	{
 		"full": "file:///etc/passwd",
 		"dir": "file:///etc/", "file": "passwd", "file_base": "passwd",
+		"origin": "file://", "post_origin": "/etc/passwd", "uri_base": "file:///etc/passwd",
 		"scheme": "file", "uri_path": "/etc/passwd",
 	},
 
@@ -120,6 +132,7 @@
 	{
 		"full": "https://example.com#?a=b",
 		"dir": "https://", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"origin": "https://example.com", "post_origin": "#?a=b", "uri_base": "https://example.com",
 		"scheme": "https", "authority": "example.com", "host": "example.com",
 		"fragment": "?a=b", "fragment_query": "a=b", "quag": "#?a=b",
 	},
@@ -128,6 +141,7 @@
 	{
 		"full": "https://example.com/a?b?c#d?e?f#g",
 		"dir": "https://example.com/", "file": "a", "file_base": "a",
+		"origin": "https://example.com", "post_origin": "/a?b?c#d?e?f#g", "uri_base": "https://example.com/a",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a",
 		"query": "b?c", "fragment": "d?e?f#g", "anchor": "d", "fragment_query": "e?f#g", "quag": "?b?c#d?e?f#g",
 	},
@@ -157,6 +171,7 @@
 	{
 		"full": "https://example.com/a+b?c+d#e+f",
 		"dir": "https://example.com/", "file": "a+b", "file_base": "a+b",
+		"origin": "https://example.com", "post_origin": "/a+b?c+d#e+f", "uri_base": "https://example.com/a+b",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a+b",
 		"query": "c+d", "fragment": "e+f", "anchor": "e+f", "quag": "?c+d#e+f",
 	},
