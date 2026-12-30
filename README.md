@@ -40,7 +40,7 @@ Naming for URI Paths
 | Query                | name=ferret                 |
 | Fragment             | nose?name=bob               |
 | Anchor               | nose                        |
-| FragmentQuery        | ?name=bob                   |
+| FragmentQuery        | name=bob                    |
 
 Additionally, the file path information will be populated. 
 | Name                 | Example                              |
@@ -78,7 +78,7 @@ File path parts
 | File (filename)      | app.min.js                           |
 | FileBase             | app                                  |
 | Extension (ext)      | .min.js                              |
-| Ext Base (ext_base)  | .js                
+| Ext Base (ext_base)  | .js                                  |
 
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
@@ -115,7 +115,9 @@ Parts of the URL:
 
 
 Where `nose?name=bob` is the **fragment**, `nose` is the **fragment anchor**,
-and `?name=bob` is the **fragment query**. 
+and `name=bob` is the **fragment query**. 
+
+Note: like the query and the fragment, the fragment query excludes its `?` delimiter, which is only a separator (per RFC 3986).
 
 See [RFC 3986 for query
 parameters](https://www.rfc-editor.org/rfc/rfc3986#section-3.5) and [Wikipedia](https://en.wikipedia.org/wiki/URI_fragment).
