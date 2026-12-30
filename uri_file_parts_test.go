@@ -3,40 +3,87 @@ package path
 import "testing"
 
 func TestPopulate_URIFileParts(t *testing.T) {
-	tests := []struct {
-		name, full                        string
-		dir, file, fileBase, ext, extBase string
-	}{
-		{"README URI", "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
-			"https://cyphr.me:8081/bob/", "joe.txt", "joe", ".txt", ".txt"},
-		{"fragment only", "https://example.com/bob/joe.min.js#nose",
-			"https://example.com/bob/", "joe.min.js", "joe", ".min.js", ".js"},
-		{"no path, query only", "https://example.com?a=1",
-			"https://", "example.com", "example", ".com", ".com"},
-		{"no path, fragment only", "https://example.com#nose",
-			"https://", "example.com", "example", ".com", ".com"},
-		{"root path", "https://example.com/?a=1",
-			"https://", "example.com", "example", ".com", ".com"},
-		{"trailing slash", "https://example.com/dir/?a=1",
-			"https://example.com/", "dir", "dir", "", ""},
-		{"empty query", "https://example.com/a.txt?",
-			"https://example.com/", "a.txt", "a", ".txt", ".txt"},
-		{"slashes in query", "https://example.com/a/b.txt?next=https://x.test/y/z",
-			"https://example.com/a/", "b.txt", "b", ".txt", ".txt"},
-		{"encoded delimiters", "https://example.com/a%3Fb%23c.txt?x",
-			"https://example.com/", "a%3Fb%23c.txt", "a%3Fb%23c", ".txt", ".txt"},
-		{"opaque URI", "mailto:joe@example.com?subject=hi",
-			"", "mailto:joe@example.com", "mailto:joe@example", ".com", ".com"},
-		{"plain file path", "dir/file.txt?x#y",
-			"dir/", "file.txt?x#y", "file", ".txt?x#y", ".txt?x#y"},
+	tests := []PathParts{
+		// README URI
+		{
+			Full: "https://cyphr.me:8081/bob/joe.txt?name=ferret#nose?name=bob",
+			Dir:  "https://cyphr.me:8081/bob/", File: "joe.txt", FileBase: "joe", Ext: ".txt", ExtBase: ".txt",
+			Scheme: "https", Authority: "cyphr.me:8081", Host: "cyphr.me", Port: ":8081", URIPath: "/bob/joe.txt",
+			Query: "name=ferret", Fragment: "nose?name=bob", Anchor: "nose", FragmentQuery: "name=bob",
+			Quag: "?name=ferret#nose?name=bob",
+		},
+		// fragment only
+		{
+			Full: "https://example.com/bob/joe.min.js#nose",
+			Dir:  "https://example.com/bob/", File: "joe.min.js", FileBase: "joe", Ext: ".min.js", ExtBase: ".js",
+			Scheme: "https", Authority: "example.com", Host: "example.com", URIPath: "/bob/joe.min.js",
+			Fragment: "nose", Anchor: "nose", Quag: "#nose",
+		},
+		// no path, query only
+		{
+			Full: "https://example.com?a=1",
+			Dir:  "https://", File: "example.com", FileBase: "example", Ext: ".com", ExtBase: ".com",
+			Scheme: "https", Authority: "example.com", Host: "example.com",
+			Query: "a=1", Quag: "?a=1",
+		},
+		// no path, fragment only
+		{
+			Full: "https://example.com#nose",
+			Dir:  "https://", File: "example.com", FileBase: "example", Ext: ".com", ExtBase: ".com",
+			Scheme: "https", Authority: "example.com", Host: "example.com",
+			Fragment: "nose", Anchor: "nose", Quag: "#nose",
+		},
+		// root path
+		{
+			Full: "https://example.com/?a=1",
+			Dir:  "https://", File: "example.com", FileBase: "example", Ext: ".com", ExtBase: ".com",
+			Scheme: "https", Authority: "example.com", Host: "example.com",
+			Query: "a=1", Quag: "?a=1",
+		},
+		// trailing slash
+		{
+			Full: "https://example.com/dir/?a=1",
+			Dir:  "https://example.com/", File: "dir", FileBase: "dir",
+			Scheme: "https", Authority: "example.com", Host: "example.com", URIPath: "/dir/",
+			Query: "a=1", Quag: "?a=1",
+		},
+		// empty query
+		{
+			Full: "https://example.com/a.txt?",
+			Dir:  "https://example.com/", File: "a.txt", FileBase: "a", Ext: ".txt", ExtBase: ".txt",
+			Scheme: "https", Authority: "example.com", Host: "example.com", URIPath: "/a.txt",
+		},
+		// slashes in query
+		{
+			Full: "https://example.com/a/b.txt?next=https://x.test/y/z",
+			Dir:  "https://example.com/a/", File: "b.txt", FileBase: "b", Ext: ".txt", ExtBase: ".txt",
+			Scheme: "https", Authority: "example.com", Host: "example.com", URIPath: "/a/b.txt",
+			Query: "next=https://x.test/y/z", Quag: "?next=https://x.test/y/z",
+		},
+		// encoded delimiters
+		{
+			Full: "https://example.com/a%3Fb%23c.txt?x",
+			Dir:  "https://example.com/", File: "a%3Fb%23c.txt", FileBase: "a%3Fb%23c", Ext: ".txt", ExtBase: ".txt",
+			Scheme: "https", Authority: "example.com", Host: "example.com", URIPath: "/a?b#c.txt",
+			Query: "x", Quag: "?x",
+		},
+		// opaque URI
+		{
+			Full: "mailto:joe@example.com?subject=hi",
+			File: "mailto:joe@example.com", FileBase: "mailto:joe@example", Ext: ".com", ExtBase: ".com",
+			Scheme: "mailto",
+			Query:  "subject=hi", Quag: "?subject=hi",
+		},
+		// plain file path
+		{
+			Full: "dir/file.txt?x#y",
+			Dir:  "dir/", File: "file.txt?x#y", FileBase: "file", Ext: ".txt?x#y", ExtBase: ".txt?x#y",
+		},
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			p := Populated(tt.full)
-			got := [5]string{p.Dir, p.File, p.FileBase, p.Ext, p.ExtBase}
-			want := [5]string{tt.dir, tt.file, tt.fileBase, tt.ext, tt.extBase}
-			if got != want {
-				t.Errorf("%q: got (Dir, File, FileBase, Ext, ExtBase) %q, want %q", tt.full, got, want)
+	for _, want := range tests {
+		t.Run(want.Full, func(t *testing.T) {
+			if got := *Populated(want.Full); got != want {
+				t.Errorf("got  %+v\nwant %+v", got, want)
 			}
 		})
 	}
