@@ -88,7 +88,7 @@ func ExamplePopulated_file() {
 func ExamplePopulated_uri() {
 	paths := []string{
 		"",
-		"https://cyphr.me/coze",
+		"https://cyphr.me/coz",
 		"https://cyphr.me/assets/img/cyphrme_long.png",
 		"https://localhost:8081/",
 		"https://localhost:8081",
@@ -106,17 +106,17 @@ func ExamplePopulated_uri() {
 	//     "full": ""
 	// }
 	// {
-	//     "full": "https://cyphr.me/coze",
+	//     "full": "https://cyphr.me/coz",
 	//     "dir": "https://cyphr.me/",
-	//     "file": "coze",
-	//     "file_base": "coze",
+	//     "file": "coz",
+	//     "file_base": "coz",
 	//     "origin": "https://cyphr.me",
-	//     "post_origin": "/coze",
-	//     "uri_base": "https://cyphr.me/coze",
+	//     "post_origin": "/coz",
+	//     "uri_base": "https://cyphr.me/coz",
 	//     "scheme": "https",
 	//     "authority": "cyphr.me",
 	//     "host": "cyphr.me",
-	//     "uri_path": "/coze"
+	//     "uri_path": "/coz"
 	// }
 	// {
 	//     "full": "https://cyphr.me/assets/img/cyphrme_long.png",
@@ -180,7 +180,7 @@ func ExamplePathCut() {
 		"app",
 		"..subdir/test_5~fv=wwjNHrIw.js",
 		"sftp://example.com/joe/bob/file.txt",
-		"https://cyphr.me/coze",
+		"https://cyphr.me/coz",
 		"https://cyphr.me/assets/img/cyphrme_long.png",
 		"https://localhost:8081/",
 		"https://localhost:8081",
@@ -195,7 +195,7 @@ func ExamplePathCut() {
 	// dir:  file: app
 	// dir: ..subdir/ file: test_5~fv=wwjNHrIw.js
 	// dir: sftp://example.com/joe/bob/ file: file.txt
-	// dir: https://cyphr.me/ file: coze
+	// dir: https://cyphr.me/ file: coz
 	// dir: https://cyphr.me/assets/img/ file: cyphrme_long.png
 	// dir: https:// file: localhost:8081
 	// dir: https:// file: localhost:8081
