@@ -237,8 +237,8 @@ func TestPopulated_golden(t *testing.T) {
 		if got != want {
 			t.Errorf("%q:\ngot  %+v\nwant %+v", want.Full, got, want)
 		}
-		if got.Dir+got.PostDir != got.Full {
-			t.Errorf("%q: Dir + PostDir = %q + %q, want Full", want.Full, got.Dir, got.PostDir)
+		if got.Dir+got.PostDir != Normalize(got.Full) {
+			t.Errorf("%q: Dir + PostDir = %q + %q, want Normalize(Full)", want.Full, got.Dir, got.PostDir)
 		}
 	}
 }

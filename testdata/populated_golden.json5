@@ -155,12 +155,38 @@
 		"scheme": "c", "uri_path": "/Windows/file.txt",
 	},
 
-	// Backslash is not a path separator on non-Windows systems.
-	// Without a /, Dir is the scheme prefix; the backslashes remain in the file.
+	// Windows drive path: parts use forward slashes; Full keeps the original input.
 	{
 		"full": "c:\\Windows\\file.txt",
-		"dir": "c:", "post_dir": "\\Windows\\file.txt", "file": "\\Windows\\file.txt", "file_base": "\\Windows\\file", "ext": ".txt", "ext_base": ".txt",
-		"scheme": "c",
+		"dir": "c:/Windows/", "post_dir": "file.txt", "file": "file.txt", "file_base": "file", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "c", "uri_path": "/Windows/file.txt",
+	},
+
+	// Windows directory ending in a backslash: Dir is the whole normalized path; PostDir is empty.
+	{
+		"full": "C:\\a\\",
+		"dir": "C:/a/",
+		"scheme": "c", "uri_path": "/a/",
+	},
+
+	// Windows UNC path: two leading backslashes, then server and share.
+	{
+		"full": "\\\\server\\share\\dir\\file.txt",
+		"dir": "//server/share/dir/", "post_dir": "file.txt", "file": "file.txt", "file_base": "file", "ext": ".txt", "ext_base": ".txt",
+	},
+
+	// Relative backslash path is unchanged: backslash is a legal Unix filename character.
+	{
+		"full": "a\\b.txt",
+		"post_dir": "a\\b.txt", "file": "a\\b.txt", "file_base": "a\\b", "ext": ".txt", "ext_base": ".txt",
+	},
+
+	// URI containing backslashes is unchanged.
+	{
+		"full": "https://example.com/a\\b.txt",
+		"dir": "https://example.com/", "post_dir": "a\\b.txt", "file": "a\\b.txt", "file_base": "a\\b", "ext": ".txt", "ext_base": ".txt",
+		"origin": "https://example.com", "post_origin": "/a\\b.txt", "uri_base": "https://example.com/a\\b.txt",
+		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/a\\b.txt",
 	},
 
 	// Scheme only: Dir is the scheme and colon; there is no authority, path, or file.

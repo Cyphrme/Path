@@ -59,7 +59,7 @@ Additionally, the file path information will be populated.
 
 
 `Dir` is everything up to and including the last `/` in the path, and `PostDir`
-is everything after it, so `Dir + PostDir` equals the full input.  This follows
+is everything after it, so `Dir + PostDir` equals `Normalize(Full)`.  This follows
 Go's `path.Split`.  For URIs, only the URI path is split; the scheme and authority
 stay together in `Dir`, and the quag does not affect the split.  If a URI path
 has no `/`, `Dir` is the scheme and colon, plus any authority.
@@ -138,6 +138,18 @@ Without a file name, the trailing slash stays in `Dir`:
 
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
+
+## Normalization
+`Normalize` converts Windows drive paths (`C:\...` or `C:/...`) and UNC paths
+(`\\server\share\...`) to forward slashes.  URIs and Unix paths are unchanged,
+including relative paths such as `a\b.txt`, because a backslash is a legal Unix
+filename character.
+
+`Populate` normalizes its input first.  `Full` keeps the original input, and all
+other parts use the normalized form.  For example, `C:\a\b.txt` gives `Dir`
+`C:/a/` and `PostDir` `b.txt`.  `C:\a\` gives `Dir` `C:/a/` and an empty
+`PostDir`.  `PathCut` itself only splits on `/`; pass it `Normalize(s)` to split a
+Windows path.
 
 # Query Parameters, Fragment Anchors, and Fragment Query Parameters
 URIPath supports normal URL **query** parameters.  It also supports **fragment
