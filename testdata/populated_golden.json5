@@ -1,18 +1,16 @@
 // Golden vectors for Path and PathJS Populated().
 // Each object lists every non-empty field for the input in `full`.
 [
-	// Plain path: a trailing slash is stripped and the last segment becomes the file.
-	// PostDir keeps the trailing slash.
+	// Plain path ending in /: Dir is the whole path; PostDir and file parts are empty.
 	{
 		"full": "dir/",
-		"post_dir": "dir/", "file": "dir", "file_base": "dir",
+		"dir": "dir/",
 	},
 
-	// Plain path: only one trailing slash is stripped, leaving an empty file.
-	// PostDir keeps the remaining trailing slash.
+	// Double trailing slash: both slashes belong to Dir; PostDir and file parts are empty.
 	{
 		"full": "dir//",
-		"dir": "dir/", "post_dir": "/",
+		"dir": "dir//",
 	},
 
 	// Leading dot: the whole name is an extension, with no file base or base extension.
@@ -39,21 +37,19 @@
 		"quag": "?name=ferret#nose?name=bob",
 	},
 
-	// No path, query only: file parts are the same as for the URI without the query.
-	// Dir is just the scheme, so PostDir includes the host and query.
+	// No path, query only: Dir keeps the whole scheme and authority; PostDir is the query.
 	{
 		"full": "https://example.com?a=1",
-		"dir": "https://", "post_dir": "example.com?a=1", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"dir": "https://example.com", "post_dir": "?a=1",
 		"origin": "https://example.com", "post_origin": "?a=1", "uri_base": "https://example.com",
 		"scheme": "https", "authority": "example.com", "host": "example.com",
 		"query": "a=1", "quag": "?a=1",
 	},
 
-	// URI trailing slash: URIPath keeps it, while file parts strip it.
-	// PostDir keeps the trailing slash and the query.
+	// URI trailing slash: Dir includes the whole URI path; PostDir is only the query.
 	{
 		"full": "https://example.com/dir/?a=1",
-		"dir": "https://example.com/", "post_dir": "dir/?a=1", "file": "dir", "file_base": "dir",
+		"dir": "https://example.com/dir/", "post_dir": "?a=1",
 		"origin": "https://example.com", "post_origin": "/dir/?a=1", "uri_base": "https://example.com/dir/",
 		"scheme": "https", "authority": "example.com", "host": "example.com", "uri_path": "/dir/",
 		"query": "a=1", "quag": "?a=1",
@@ -88,10 +84,10 @@
 		"query": "x", "quag": "?x",
 	},
 
-	// Opaque URI: scheme and query are set, but there is no authority or path.
+	// Opaque URI: Dir is the scheme and colon; the rest is split as the URI path.
 	{
 		"full": "mailto:joe@example.com?subject=hi",
-		"post_dir": "mailto:joe@example.com?subject=hi", "file": "mailto:joe@example.com", "file_base": "mailto:joe@example", "ext": ".com", "ext_base": ".com",
+		"dir": "mailto:", "post_dir": "joe@example.com?subject=hi", "file": "joe@example.com", "file_base": "joe@example", "ext": ".com", "ext_base": ".com",
 		"scheme": "mailto",
 		"query": "subject=hi", "quag": "?subject=hi",
 	},
@@ -137,7 +133,7 @@
 	// No path, fragment only: a fragment starting with ? has a fragment query and no anchor.
 	{
 		"full": "https://example.com#?a=b",
-		"dir": "https://", "post_dir": "example.com#?a=b", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"dir": "https://example.com", "post_dir": "#?a=b",
 		"origin": "https://example.com", "post_origin": "#?a=b", "uri_base": "https://example.com",
 		"scheme": "https", "authority": "example.com", "host": "example.com",
 		"fragment": "?a=b", "fragment_query": "a=b", "quag": "#?a=b",
@@ -160,16 +156,17 @@
 	},
 
 	// Backslash is not a path separator on non-Windows systems.
+	// Without a /, Dir is the scheme prefix; the backslashes remain in the file.
 	{
 		"full": "c:\\Windows\\file.txt",
-		"post_dir": "c:\\Windows\\file.txt", "file": "c:\\Windows\\file.txt", "file_base": "c:\\Windows\\file", "ext": ".txt", "ext_base": ".txt",
+		"dir": "c:", "post_dir": "\\Windows\\file.txt", "file": "\\Windows\\file.txt", "file_base": "\\Windows\\file", "ext": ".txt", "ext_base": ".txt",
 		"scheme": "c",
 	},
 
-	// Scheme only: no authority and no path.
+	// Scheme only: Dir is the scheme and colon; there is no authority, path, or file.
 	{
 		"full": "http:",
-		"post_dir": "http:", "file": "http:", "file_base": "http:",
+		"dir": "http:",
 		"scheme": "http",
 	},
 
@@ -182,10 +179,10 @@
 		"query": "c+d", "fragment": "e+f", "anchor": "e+f", "quag": "?c+d#e+f",
 	},
 
-	// Invalid scheme: treated as a plain path.
+	// Invalid scheme with a trailing slash: treated as a plain path.
 	{
 		"full": "1http://x.com/",
-		"dir": "1http://", "post_dir": "x.com/", "file": "x.com", "file_base": "x", "ext": ".com", "ext_base": ".com",
+		"dir": "1http://x.com/",
 	},
 
 	// Empty input: every part, including PostDir, is empty.
@@ -193,17 +190,60 @@
 		"full": "",
 	},
 
-	// Root only: Dir and File are empty, and PostDir keeps the slash.
+	// Root only: Dir is /; PostDir and file parts are empty.
 	{
 		"full": "/",
-		"post_dir": "/",
+		"dir": "/",
 	},
 
-	// URI root: Dir is the scheme; PostDir includes the host and trailing slash.
+	// URI root: Dir includes the root slash; PostDir and file parts are empty.
 	{
 		"full": "https://example.com/",
-		"dir": "https://", "post_dir": "example.com/", "file": "example.com", "file_base": "example", "ext": ".com", "ext_base": ".com",
+		"dir": "https://example.com/",
 		"origin": "https://example.com", "uri_base": "https://example.com",
 		"scheme": "https", "authority": "example.com", "host": "example.com",
+	},
+
+	// Relative path with one directory.
+	{
+		"full": "a/b",
+		"dir": "a/", "post_dir": "b", "file": "b", "file_base": "b",
+	},
+
+	// Relative file without a slash: Dir is empty and PostDir is the file.
+	{
+		"full": "a",
+		"post_dir": "a", "file": "a", "file_base": "a",
+	},
+
+	// Trailing slash: Dir is the whole directory, unlike the file path in the README.
+	{
+		"full": "/aaaaa/eeeee/",
+		"dir": "/aaaaa/eeeee/",
+	},
+
+	// URI without a path: Dir is the whole scheme and authority.
+	{
+		"full": "https://example.com",
+		"dir": "https://example.com",
+		"origin": "https://example.com", "uri_base": "https://example.com",
+		"scheme": "https", "authority": "example.com", "host": "example.com",
+	},
+
+	// URI root with a query: the query does not change Dir.
+	{
+		"full": "https://example.com/?a=1",
+		"dir": "https://example.com/", "post_dir": "?a=1",
+		"origin": "https://example.com", "post_origin": "?a=1", "uri_base": "https://example.com",
+		"scheme": "https", "authority": "example.com", "host": "example.com",
+		"query": "a=1", "quag": "?a=1",
+	},
+
+	// Opaque URI with slashes: cut after the last slash in its path, ignoring the query.
+	{
+		"full": "foo:dir/file.txt?x=/y/z",
+		"dir": "foo:dir/", "post_dir": "file.txt?x=/y/z", "file": "file.txt", "file_base": "file", "ext": ".txt", "ext_base": ".txt",
+		"scheme": "foo",
+		"query": "x=/y/z", "quag": "?x=/y/z",
 	},
 ]

@@ -58,12 +58,28 @@ Additionally, the file path information will be populated.
 | Extension base       | .txt                                 |
 
 
-`PostDir` is everything after `Dir`: the file name plus the raw quag, so
-`Dir + PostDir` equals the full input.  For a plain file path without a trailing
-slash, `PostDir` equals `File`.  `PostDir` preserves trailing slashes and empty
-`?` or `#` delimiters.  For example, `/` gives an empty `Dir` and `PostDir` `/`.
-For a URI without a path, `Dir` is just the scheme (e.g. `https://`), and
-`PostDir` is the rest.
+`Dir` is everything up to and including the last `/` in the path, and `PostDir`
+is everything after it, so `Dir + PostDir` equals the full input.  This follows
+Go's `path.Split`.  For URIs, only the URI path is split; the scheme and authority
+stay together in `Dir`, and the quag does not affect the split.  If a URI path
+has no `/`, `Dir` is the scheme and colon, plus any authority.
+
+`File`, `FileBase`, `Ext`, and `ExtBase` come from the last path segment.  When
+the path ends in `/`, these fields are empty.
+
+| Input | Dir | Post Dir | File |
+| --- | --- | --- | --- |
+| `/` | `/` | *(empty)* | *(empty)* |
+| `/aaaaa/eeeee/` | `/aaaaa/eeeee/` | *(empty)* | *(empty)* |
+| `dir//` | `dir//` | *(empty)* | *(empty)* |
+| `a` | *(empty)* | `a` | `a` |
+| `https://example.com` | `https://example.com` | *(empty)* | *(empty)* |
+| `https://example.com/` | `https://example.com/` | *(empty)* | *(empty)* |
+| `https://example.com?a=1` | `https://example.com` | `?a=1` | *(empty)* |
+| `https://example.com/?a=1` | `https://example.com/` | `?a=1` | *(empty)* |
+| `mailto:joe@example.com` | `mailto:` | `joe@example.com` | `joe@example.com` |
+
+`PathCut` uses the same split, but does not remove a query or fragment.
 
 # Origin, PostOrigin, and URIBase
 
@@ -111,6 +127,14 @@ File path parts
 | FileBase             | app                                  |
 | Extension (ext)      | .min.js                              |
 | Ext Base (ext_base)  | .js                                  |
+
+Without a file name, the trailing slash stays in `Dir`:
+| Name                 | Example                              |
+| -------------------- | ------------------------------------ |
+| Full path            | /aaaaa/eeeee/                        |
+| Dir                  | /aaaaa/eeeee/                        |
+| Post Dir             | *(empty)*                            |
+| File (filename)      | *(empty)*                            |
 
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
