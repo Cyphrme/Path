@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	stdpath "path"
 	"testing"
 
 	"github.com/zamicol/json5"
@@ -32,21 +33,25 @@ func ExamplePopulated_file() {
 	//     "full": ""
 	// }
 	// {
-	//     "full": "/"
+	//     "full": "/",
+	//     "dir": "/"
 	// }
 	// {
 	//     "full": "app",
+	//     "post_dir": "app",
 	//     "file": "app",
 	//     "file_base": "app"
 	// }
 	// {
 	//     "full": "/app",
 	//     "dir": "/",
+	//     "post_dir": "app",
 	//     "file": "app",
 	//     "file_base": "app"
 	// }
 	// {
 	//     "full": "app.js",
+	//     "post_dir": "app.js",
 	//     "file": "app.js",
 	//     "file_base": "app",
 	//     "ext": ".js",
@@ -54,6 +59,7 @@ func ExamplePopulated_file() {
 	// }
 	// {
 	//     "full": "app.min.js",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -62,6 +68,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "e/app.min.js",
 	//     "dir": "e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -70,6 +77,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "/a/e/app.min.js",
 	//     "dir": "/a/e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -78,6 +86,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "../a/e/app.min.js",
 	//     "dir": "../a/e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -108,6 +117,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://cyphr.me/coze",
 	//     "dir": "https://cyphr.me/",
+	//     "post_dir": "coze",
 	//     "file": "coze",
 	//     "file_base": "coze",
 	//     "origin": "https://cyphr.me",
@@ -121,6 +131,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://cyphr.me/assets/img/cyphrme_long.png",
 	//     "dir": "https://cyphr.me/assets/img/",
+	//     "post_dir": "cyphrme_long.png",
 	//     "file": "cyphrme_long.png",
 	//     "file_base": "cyphrme_long",
 	//     "ext": ".png",
@@ -135,9 +146,7 @@ func ExamplePopulated_uri() {
 	// }
 	// {
 	//     "full": "https://localhost:8081/",
-	//     "dir": "https://",
-	//     "file": "localhost:8081",
-	//     "file_base": "localhost:8081",
+	//     "dir": "https://localhost:8081/",
 	//     "origin": "https://localhost:8081",
 	//     "uri_base": "https://localhost:8081",
 	//     "scheme": "https",
@@ -147,9 +156,7 @@ func ExamplePopulated_uri() {
 	// }
 	// {
 	//     "full": "https://localhost:8081",
-	//     "dir": "https://",
-	//     "file": "localhost:8081",
-	//     "file_base": "localhost:8081",
+	//     "dir": "https://localhost:8081",
 	//     "origin": "https://localhost:8081",
 	//     "uri_base": "https://localhost:8081",
 	//     "scheme": "https",
@@ -160,6 +167,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "sftp://example.com/joe/bob/file.txt",
 	//     "dir": "sftp://example.com/joe/bob/",
+	//     "post_dir": "file.txt",
 	//     "file": "file.txt",
 	//     "file_base": "file",
 	//     "ext": ".txt",
@@ -172,7 +180,6 @@ func ExamplePopulated_uri() {
 	//     "host": "example.com",
 	//     "uri_path": "/joe/bob/file.txt"
 	// }
-
 }
 
 func ExamplePathCut() {
@@ -188,17 +195,27 @@ func ExamplePathCut() {
 
 	for _, v := range paths {
 		d, f := PathCut(v)
-		fmt.Printf("dir: %s file: %s\n", d, f)
+		fmt.Printf("dir: %q file: %q\n", d, f)
 	}
 
 	// Output:
-	// dir:  file: app
-	// dir: ..subdir/ file: test_5~fv=wwjNHrIw.js
-	// dir: sftp://example.com/joe/bob/ file: file.txt
-	// dir: https://cyphr.me/ file: coze
-	// dir: https://cyphr.me/assets/img/ file: cyphrme_long.png
-	// dir: https:// file: localhost:8081
-	// dir: https:// file: localhost:8081
+	// dir: "" file: "app"
+	// dir: "..subdir/" file: "test_5~fv=wwjNHrIw.js"
+	// dir: "sftp://example.com/joe/bob/" file: "file.txt"
+	// dir: "https://cyphr.me/" file: "coze"
+	// dir: "https://cyphr.me/assets/img/" file: "cyphrme_long.png"
+	// dir: "https://localhost:8081/" file: ""
+	// dir: "https://localhost:8081" file: ""
+}
+
+func TestPathCut(t *testing.T) {
+	for _, s := range []string{"", "/", "a", "a/b", "dir/", "dir//", "/a/e/app.min.js"} {
+		dir, file := PathCut(s)
+		wantDir, wantFile := stdpath.Split(s)
+		if dir != wantDir || file != wantFile {
+			t.Errorf("PathCut(%q) = %q, %q; want %q, %q", s, dir, file, wantDir, wantFile)
+		}
+	}
 }
 
 func TestPopulated_golden(t *testing.T) {
@@ -216,8 +233,12 @@ func TestPopulated_golden(t *testing.T) {
 		t.Fatal("no golden cases")
 	}
 	for _, want := range cases {
-		if got := *Populated(want.Full); got != want {
+		got := *Populated(want.Full)
+		if got != want {
 			t.Errorf("%q:\ngot  %+v\nwant %+v", want.Full, got, want)
+		}
+		if got.Dir+got.PostDir != got.Full {
+			t.Errorf("%q: Dir + PostDir = %q + %q, want Full", want.Full, got.Dir, got.PostDir)
 		}
 	}
 }
