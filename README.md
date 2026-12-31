@@ -101,6 +101,17 @@ File path parts
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
 
+## Normalization
+`Normalize` converts Windows drive paths (`C:\...` or `C:/...`) and UNC paths
+(`\\server\share\...`) to forward slashes.  URIs and Unix paths are unchanged,
+including relative paths such as `a\b.txt`, because a backslash is a legal Unix
+filename character.
+
+`Populate` normalizes its input first.  `Full` keeps the original input, and all
+other parts use the normalized form.  For example, `C:\a\b.txt` gives `Dir`
+`C:/a/`.  `PathCut` itself only splits on `/`; pass it `Normalize(s)` to split a
+Windows path.
+
 # Query Parameters, Fragment Anchors, and Fragment Query Parameters
 URIPath supports normal URL **query** parameters.  It also supports **fragment
 query** parameters.  Unlike query parameters, fragments are not sent to the

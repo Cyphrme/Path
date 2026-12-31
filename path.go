@@ -3,7 +3,6 @@ package path
 import (
 	"fmt"
 	"net/url"
-	"os"
 	"strings"
 
 	"github.com/cyphrme/coz"
@@ -39,8 +38,9 @@ type PathParts struct {
 // (such as Bare).
 func (p *PathParts) Populate() {
 	*p = PathParts{Full: p.Full}
-	u, err := url.Parse(p.Full)
-	full := p.Full
+	normalized := Normalize(p.Full)
+	u, err := url.Parse(normalized)
+	full := normalized
 	// For a URI, file parts come from the raw path only, without the query
 	// or fragment.  Plain file paths (no scheme) are used as given.
 	if err == nil && u.Scheme != "" {
@@ -71,7 +71,7 @@ func (p *PathParts) Populate() {
 		p.Port = ":" + p.Port // add back ":" 😞
 	}
 	// Do not include the path separator if the path is only the path separator.
-	if u.Path != "/" && u.Path != string(os.PathSeparator) {
+	if u.Path != "/" {
 		p.URIPath = u.Path
 	}
 	p.Query = u.RawQuery
@@ -90,7 +90,7 @@ func (p *PathParts) Populate() {
 	//
 	// Origin is scheme + "://" + authority, PostOrigin is URIPath + Quag,
 	// and URIBase is Origin + URIPath.
-	if hasAuthority(p.Full) {
+	if hasAuthority(normalized) {
 		p.Origin = p.Scheme + "://" + p.Authority
 		p.PostOrigin = p.URIPath + p.Quag
 		p.URIBase = p.Origin + p.URIPath
@@ -108,6 +108,26 @@ func hasAuthority(full string) bool {
 	}
 	rest, _, _ = strings.Cut(rest, "?")
 	return strings.HasPrefix(rest, "//")
+}
+
+// Normalize converts a Windows drive path (C:\... or C:/...) or UNC path
+// (\\server\share\...) to forward slashes.  URIs and Unix paths, including
+// relative names containing a backslash, are returned unchanged.
+func Normalize(s string) string {
+	if len(s) >= 3 && ((s[0] >= 'A' && s[0] <= 'Z') || (s[0] >= 'a' && s[0] <= 'z')) &&
+		s[1] == ':' && (s[2] == '\\' || s[2] == '/') {
+		return strings.ReplaceAll(s, "\\", "/")
+	}
+	if strings.HasPrefix(s, `\\`) {
+		i := strings.IndexAny(s[2:], `\/`)
+		if i > 0 {
+			share := s[2+i+1:]
+			if share != "" && share[0] != '\\' && share[0] != '/' {
+				return strings.ReplaceAll(s, "\\", "/")
+			}
+		}
+	}
+	return s
 }
 
 // Populated returns a populated PathParts struct.
@@ -129,8 +149,7 @@ func PathCut(path string) (dir, base string) {
 	}
 
 	// Remove ending separator if present.
-	lastchar := string(path[len(path)-1])
-	if lastchar == "/" || lastchar == string(os.PathSeparator) {
+	if path[len(path)-1] == '/' {
 		path = path[:len(path)-1]
 	}
 
