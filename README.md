@@ -22,6 +22,9 @@ scheme     authority    URI path       query      fragment
 \_______________________________/\________________________/
                  |                           |             
               URI base                      quag            
+\________________________/\_______________________________/
+            |                             |
+           Dir                        Post Dir
 ```
 
 Naming for URI Paths
@@ -41,16 +44,42 @@ Naming for URI Paths
 | Fragment             | nose?name=bob               |
 | Anchor               | nose                        |
 | FragmentQuery        | name=bob                    |
+| Dir                  | https://cyphr.me:8081/bob/                                  |
+| Post Dir             | joe.txt?name=ferret#nose?name=bob                           |
 
 Additionally, the file path information will be populated. 
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
-| Directory (dir)      | https://cyphr.me:8081/bob/           |
+| Dir                  | https://cyphr.me:8081/bob/           |
+| Post Dir             | joe.txt?name=ferret#nose?name=bob    |
 | File (filename)      | joe.txt                              |
 | FileBase             | joe                                  |
 | Extension (ext)      | .txt                                 |
 | Extension base       | .txt                                 |
 
+
+`Dir` is everything up to and including the last `/` in the path, and `PostDir`
+is everything after it, so `Dir + PostDir` equals `Normalize(Full)`.  This follows
+Go's `path.Split`.  For URIs, only the URI path is split; the scheme and authority
+stay together in `Dir`, and the quag does not affect the split.  If a URI path
+has no `/`, `Dir` is the scheme and colon, plus any authority.
+
+`File`, `FileBase`, `Ext`, and `ExtBase` come from the last path segment.  When
+the path ends in `/`, these fields are empty.
+
+| Input | Dir | Post Dir | File |
+| --- | --- | --- | --- |
+| `/` | `/` | *(empty)* | *(empty)* |
+| `/aaaaa/eeeee/` | `/aaaaa/eeeee/` | *(empty)* | *(empty)* |
+| `dir//` | `dir//` | *(empty)* | *(empty)* |
+| `a` | *(empty)* | `a` | `a` |
+| `https://example.com` | `https://example.com` | *(empty)* | *(empty)* |
+| `https://example.com/` | `https://example.com/` | *(empty)* | *(empty)* |
+| `https://example.com?a=1` | `https://example.com` | `?a=1` | *(empty)* |
+| `https://example.com/?a=1` | `https://example.com/` | `?a=1` | *(empty)* |
+| `mailto:joe@example.com` | `mailto:` | `joe@example.com` | `joe@example.com` |
+
+`PathCut` uses the same split, but does not remove a query or fragment.
 
 # Origin, PostOrigin, and URIBase
 
@@ -92,11 +121,20 @@ File path parts
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
 | Full path            | /aaaaa/eeeee/app.min.js              |
-| Directory (dir)      | /aaaaa/eeeee/                        |
+| Dir                  | /aaaaa/eeeee/                        |
+| Post Dir             | app.min.js                           |
 | File (filename)      | app.min.js                           |
 | FileBase             | app                                  |
 | Extension (ext)      | .min.js                              |
 | Ext Base (ext_base)  | .js                                  |
+
+Without a file name, the trailing slash stays in `Dir`:
+| Name                 | Example                              |
+| -------------------- | ------------------------------------ |
+| Full path            | /aaaaa/eeeee/                        |
+| Dir                  | /aaaaa/eeeee/                        |
+| Post Dir             | *(empty)*                            |
+| File (filename)      | *(empty)*                            |
 
 If the starting slash is not included in input, it is not included in
 output.  This also applies to relative references.  
@@ -109,7 +147,8 @@ filename character.
 
 `Populate` normalizes its input first.  `Full` keeps the original input, and all
 other parts use the normalized form.  For example, `C:\a\b.txt` gives `Dir`
-`C:/a/`.  `PathCut` itself only splits on `/`; pass it `Normalize(s)` to split a
+`C:/a/` and `PostDir` `b.txt`.  `C:\a\` gives `Dir` `C:/a/` and an empty
+`PostDir`.  `PathCut` itself only splits on `/`; pass it `Normalize(s)` to split a
 Windows path.
 
 # Query Parameters, Fragment Anchors, and Fragment Query Parameters

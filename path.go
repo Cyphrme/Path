@@ -3,6 +3,7 @@ package path
 import (
 	"fmt"
 	"net/url"
+	stdpath "path"
 	"strings"
 
 	"github.com/cyphrme/coz"
@@ -11,7 +12,8 @@ import (
 // Values are empty when not applicable. See README for naming.
 type PathParts struct {
 	Full     string `json:"full"`                //  The full path, relative or absolute. E.g. `e/app~fv=4mIbJJPq.min.js`.
-	Dir      string `json:"dir,omitempty"`       // Just the directory, relative or absolute, without the file.  E.g. `e/`.
+	Dir      string `json:"dir,omitempty"`       // Everything up to and including the last "/" of the path.  E.g. `e/`.
+	PostDir  string `json:"post_dir,omitempty"`  // Everything after Dir: file name plus the raw quag; may be empty.  E.g. `joe.txt?name=ferret#nose?name=bob`.
 	File     string `json:"file,omitempty"`      // Just the file, no directory.  E.g. `app~fv=4mIbJJPq.min.js`.
 	FileBase string `json:"file_base,omitempty"` // No dir, extension, or version. E.g. `app`.
 	Ext      string `json:"ext,omitempty"`       // Extension.  Includes "sub" extensions.  E.g. `min.js`.
@@ -48,7 +50,10 @@ func (p *PathParts) Populate() {
 			full = full[:i]
 		}
 	}
-	p.Dir, p.File = PathCut(full)
+	p.Dir, p.File = cutPath(full, err == nil && u.Scheme != "")
+	// Keep the exact remainder so that Dir + PostDir reconstructs the normalized input,
+	// including empty query or fragment delimiters.
+	p.PostDir = normalized[len(p.Dir):]
 
 	// strings.Cut splits on first instance of char but excludes first "." in ext.
 	var found bool
@@ -137,35 +142,36 @@ func Populated(fullPath string) *PathParts {
 	return p
 }
 
-// PathCut, from the full path, returns directory path and the file name.  e.g.
-// for `..subdir/test_5~fv=wwjNHrIw.js` returns `..subdir/` and
-// `test_5~fv=wwjNHrIw.js`
+// PathCut splits s after its last "/", returning the directory and file name.
+// For plain paths, it is the same as path.Split: trailing slashes are kept in
+// the directory, and PathCut("") returns two empty strings.
 //
-// If there is an ending separator, e.g. "/" in "https://localhost:8081/", it
-// will be removed.
-func PathCut(path string) (dir, base string) {
-	if path == "" {
-		return "", ""
-	}
+// For a URI that parses successfully, PathCut cuts only within the URI path,
+// never inside the scheme or authority.  If the URI path contains no "/", Dir
+// is everything before that path (the scheme and colon, plus any authority).
+// Unlike Populate, PathCut does not strip a query or fragment; it splits s as
+// given.
+func PathCut(s string) (dir, file string) {
+	u, err := url.Parse(s)
+	return cutPath(s, err == nil && u.Scheme != "")
+}
 
-	// Remove ending separator if present.
-	if path[len(path)-1] == '/' {
-		path = path[:len(path)-1]
+func cutPath(s string, uri bool) (dir, file string) {
+	if !uri {
+		return stdpath.Split(s)
 	}
-
-	scheme, rest, found := strings.Cut(path, "://")
-	if found {
-		d, b := PathCut(rest)
-		return scheme + "://" + d, b
+	// Skip the scheme and its colon.
+	start := strings.IndexByte(s, ':') + 1
+	if strings.HasPrefix(s[start:], "//") {
+		start += 2
+		if i := strings.IndexAny(s[start:], "/?#"); i >= 0 {
+			start += i
+		} else {
+			start = len(s)
+		}
 	}
-
-	li := strings.LastIndex(path, "/")
-	if li >= 0 {
-		dir = path[:li+1]
-		base = path[li+1:]
-		return
-	}
-	return "", path
+	dir, file = stdpath.Split(s[start:])
+	return s[:start] + dir, file
 }
 
 func PrintPretty(s any) {
