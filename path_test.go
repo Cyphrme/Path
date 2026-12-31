@@ -221,3 +221,18 @@ func TestPopulated_golden(t *testing.T) {
 		}
 	}
 }
+
+func TestPopulate_resetsStaleFields(t *testing.T) {
+	cases := []struct{ first, second string }{
+		{"https://example.com:8081/bob/joe.min.txt?name=ferret#nose?name=bob", "readme"},
+		{"/bob/joe.min.txt", "https://example.com"},
+	}
+	for _, c := range cases {
+		p := Populated(c.first)
+		p.Full = c.second
+		p.Populate()
+		if want := *Populated(c.second); *p != want {
+			t.Errorf("%q then %q:\ngot  %+v\nwant %+v", c.first, c.second, *p, want)
+		}
+	}
+}

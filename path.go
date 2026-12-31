@@ -38,6 +38,7 @@ type PathParts struct {
 // FileVer exists, but other FileVer specific fields will populate regardless
 // (such as Bare).
 func (p *PathParts) Populate() {
+	*p = PathParts{Full: p.Full}
 	u, err := url.Parse(p.Full)
 	full := p.Full
 	// For a URI, file parts come from the raw path only, without the query
