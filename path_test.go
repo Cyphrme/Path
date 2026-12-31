@@ -32,21 +32,25 @@ func ExamplePopulated_file() {
 	//     "full": ""
 	// }
 	// {
-	//     "full": "/"
+	//     "full": "/",
+	//     "post_dir": "/"
 	// }
 	// {
 	//     "full": "app",
+	//     "post_dir": "app",
 	//     "file": "app",
 	//     "file_base": "app"
 	// }
 	// {
 	//     "full": "/app",
 	//     "dir": "/",
+	//     "post_dir": "app",
 	//     "file": "app",
 	//     "file_base": "app"
 	// }
 	// {
 	//     "full": "app.js",
+	//     "post_dir": "app.js",
 	//     "file": "app.js",
 	//     "file_base": "app",
 	//     "ext": ".js",
@@ -54,6 +58,7 @@ func ExamplePopulated_file() {
 	// }
 	// {
 	//     "full": "app.min.js",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -62,6 +67,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "e/app.min.js",
 	//     "dir": "e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -70,6 +76,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "/a/e/app.min.js",
 	//     "dir": "/a/e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -78,6 +85,7 @@ func ExamplePopulated_file() {
 	// {
 	//     "full": "../a/e/app.min.js",
 	//     "dir": "../a/e/",
+	//     "post_dir": "app.min.js",
 	//     "file": "app.min.js",
 	//     "file_base": "app",
 	//     "ext": ".min.js",
@@ -108,6 +116,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://cyphr.me/coze",
 	//     "dir": "https://cyphr.me/",
+	//     "post_dir": "coze",
 	//     "file": "coze",
 	//     "file_base": "coze",
 	//     "origin": "https://cyphr.me",
@@ -121,6 +130,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://cyphr.me/assets/img/cyphrme_long.png",
 	//     "dir": "https://cyphr.me/assets/img/",
+	//     "post_dir": "cyphrme_long.png",
 	//     "file": "cyphrme_long.png",
 	//     "file_base": "cyphrme_long",
 	//     "ext": ".png",
@@ -136,6 +146,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://localhost:8081/",
 	//     "dir": "https://",
+	//     "post_dir": "localhost:8081/",
 	//     "file": "localhost:8081",
 	//     "file_base": "localhost:8081",
 	//     "origin": "https://localhost:8081",
@@ -148,6 +159,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "https://localhost:8081",
 	//     "dir": "https://",
+	//     "post_dir": "localhost:8081",
 	//     "file": "localhost:8081",
 	//     "file_base": "localhost:8081",
 	//     "origin": "https://localhost:8081",
@@ -160,6 +172,7 @@ func ExamplePopulated_uri() {
 	// {
 	//     "full": "sftp://example.com/joe/bob/file.txt",
 	//     "dir": "sftp://example.com/joe/bob/",
+	//     "post_dir": "file.txt",
 	//     "file": "file.txt",
 	//     "file_base": "file",
 	//     "ext": ".txt",
@@ -172,7 +185,6 @@ func ExamplePopulated_uri() {
 	//     "host": "example.com",
 	//     "uri_path": "/joe/bob/file.txt"
 	// }
-
 }
 
 func ExamplePathCut() {
@@ -216,8 +228,12 @@ func TestPopulated_golden(t *testing.T) {
 		t.Fatal("no golden cases")
 	}
 	for _, want := range cases {
-		if got := *Populated(want.Full); got != want {
+		got := *Populated(want.Full)
+		if got != want {
 			t.Errorf("%q:\ngot  %+v\nwant %+v", want.Full, got, want)
+		}
+		if (got.Dir != "" || got.File != "") && got.Dir+got.PostDir != got.Full {
+			t.Errorf("%q: Dir + PostDir = %q + %q, want Full", want.Full, got.Dir, got.PostDir)
 		}
 	}
 }

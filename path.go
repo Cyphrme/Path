@@ -13,6 +13,7 @@ import (
 type PathParts struct {
 	Full     string `json:"full"`                //  The full path, relative or absolute. E.g. `e/app~fv=4mIbJJPq.min.js`.
 	Dir      string `json:"dir,omitempty"`       // Just the directory, relative or absolute, without the file.  E.g. `e/`.
+	PostDir  string `json:"post_dir,omitempty"`  // Everything after Dir: file name (and any trailing slash) plus the raw quag.  E.g. `joe.txt?name=ferret#nose?name=bob`.
 	File     string `json:"file,omitempty"`      // Just the file, no directory.  E.g. `app~fv=4mIbJJPq.min.js`.
 	FileBase string `json:"file_base,omitempty"` // No dir, extension, or version. E.g. `app`.
 	Ext      string `json:"ext,omitempty"`       // Extension.  Includes "sub" extensions.  E.g. `min.js`.
@@ -49,6 +50,9 @@ func (p *PathParts) Populate() {
 		}
 	}
 	p.Dir, p.File = PathCut(full)
+	// Keep the exact remainder so that Dir + PostDir reconstructs the input,
+	// including trailing slashes and empty query or fragment delimiters.
+	p.PostDir = strings.TrimPrefix(p.Full, p.Dir)
 
 	// strings.Cut splits on first instance of char but excludes first "." in ext.
 	var found bool

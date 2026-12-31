@@ -22,6 +22,9 @@ scheme     authority    URI path       query      fragment
 \_______________________________/\________________________/
                  |                           |             
               URI base                      quag            
+\________________________/\_______________________________/
+            |                             |
+           Dir                        Post Dir
 ```
 
 Naming for URI Paths
@@ -41,16 +44,26 @@ Naming for URI Paths
 | Fragment             | nose?name=bob               |
 | Anchor               | nose                        |
 | FragmentQuery        | name=bob                    |
+| Dir                  | https://cyphr.me:8081/bob/                                  |
+| Post Dir             | joe.txt?name=ferret#nose?name=bob                           |
 
 Additionally, the file path information will be populated. 
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
-| Directory (dir)      | https://cyphr.me:8081/bob/           |
+| Dir                  | https://cyphr.me:8081/bob/           |
+| Post Dir             | joe.txt?name=ferret#nose?name=bob    |
 | File (filename)      | joe.txt                              |
 | FileBase             | joe                                  |
 | Extension (ext)      | .txt                                 |
 | Extension base       | .txt                                 |
 
+
+`PostDir` is everything after `Dir`: the file name plus the raw quag, so
+`Dir + PostDir` equals the full input.  For a plain file path without a trailing
+slash, `PostDir` equals `File`.  `PostDir` preserves trailing slashes and empty
+`?` or `#` delimiters.  For example, `/` gives an empty `Dir` and `PostDir` `/`.
+For a URI without a path, `Dir` is just the scheme (e.g. `https://`), and
+`PostDir` is the rest.
 
 # Origin, PostOrigin, and URIBase
 
@@ -92,7 +105,8 @@ File path parts
 | Name                 | Example                              |
 | -------------------- | ------------------------------------ |
 | Full path            | /aaaaa/eeeee/app.min.js              |
-| Directory (dir)      | /aaaaa/eeeee/                        |
+| Dir                  | /aaaaa/eeeee/                        |
+| Post Dir             | app.min.js                           |
 | File (filename)      | app.min.js                           |
 | FileBase             | app                                  |
 | Extension (ext)      | .min.js                              |
